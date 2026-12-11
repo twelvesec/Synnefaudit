@@ -1,7 +1,7 @@
 {
   "Provider": "aws",
-  "CheckID": "ELB_LISTENER_WITHOUT_SSL",
-  "CheckTitle": "ELB Listener without SSL found",
+  "CheckID": "ELBV2_LISTENER_WITHOUT_SSL",
+  "CheckTitle": "ELBv2 Listener without SSL found",
   "Severity": "Low",
   "Description": "ELB Listeners found not using SSL/TLS.",
   "Risk": "Not using encrypted connections exposes sensitive data to potential interception and manipulation during transmission.",

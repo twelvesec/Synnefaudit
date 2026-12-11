@@ -1,0 +1,22 @@
+{
+  "Provider": "aws",
+  "CheckID": "ELBV2_WITHOUT_LISTENERS",
+  "CheckTitle": "ELBv2 without listeners configured",
+  "Severity": "Low",
+  "Description": "Elastic Load Balancers (v2) found without any listeners configured. Listeners are required to check for incoming connection requests and route traffic to target groups.",
+  "Risk": "Load balancers without listeners cannot process or forward traffic, indicating misconfigured or abandoned resources that incur unnecessary AWS costs and increase operational overhead.",
+  "RelatedUrls": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-listeners.html, https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-listeners.html",
+  "Remediation": {
+    "Code": {
+      "CLI": "",
+      "NativeIaC": "",
+      "Other": "",
+      "Terraform": ""
+    },
+    "Recommendation": {
+      "Text": "Configure at least one listener on the Elastic Load Balancer to handle incoming traffic, or delete the load balancer if it is no longer required.",
+      "Urls": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/create-https-listener.html, https://docs.aws.amazon.com/elasticloadbalancing/latest/network/create-listener.html"
+    }
+  },
+  "Notes": ""
+}

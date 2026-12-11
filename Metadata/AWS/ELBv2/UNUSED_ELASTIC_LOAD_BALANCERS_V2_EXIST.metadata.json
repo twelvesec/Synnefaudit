@@ -1,0 +1,22 @@
+{
+  "Provider": "aws",
+  "CheckID": "UNUSED_ELASTIC_LOAD_BALANCERS_V2_EXIST",
+  "CheckTitle": "Unused ELBv2 without healthy targets found",
+  "Severity": "Low",
+  "Description": "Elastic Load Balancers (v2) found with no healthy registered targets across their associated target groups. Load balancers that do not route traffic to any active targets are considered unused.",
+  "Risk": "Unused load balancers incur unnecessary AWS charges, clutter the environment, and increase management overhead and potential attack surface.",
+  "RelatedUrls": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html, https://docs.aws.amazon.com/elasticloadbalancing/latest/application/introduction.html, https://docs.aws.amazon.com/elasticloadbalancing/latest/network/introduction.html",
+  "Remediation": {
+    "Code": {
+      "CLI": "",
+      "NativeIaC": "",
+      "Other": "",
+      "Terraform": ""
+    },
+    "Recommendation": {
+      "Text": "Delete unused Elastic Load Balancers (v2) if they are no longer needed, or register healthy targets to their associated target groups.",
+      "Urls": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-register-targets.html, https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-delete.html, https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-delete.html"
+    }
+  },
+  "Notes": ""
+}

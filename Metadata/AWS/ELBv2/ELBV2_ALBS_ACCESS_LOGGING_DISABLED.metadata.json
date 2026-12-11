@@ -1,7 +1,7 @@
 {
   "Provider": "aws",
-  "CheckID": "ELB_ALBS_ACCESS_LOGGING_DISABLED",
-  "CheckTitle": "ELB ALBs with Access Logging disabled",
+  "CheckID": "ELBV2_ALBS_ACCESS_LOGGING_DISABLED",
+  "CheckTitle": "ELBv2 ALBs with Access Logging disabled",
   "Severity": "Low",
   "Description": "ALBs with Access Logging disabled.",
   "Risk": "Not enabling Access Logging limits the monitoring of service use and traffic patterns, along with threat analysis and incident response.",

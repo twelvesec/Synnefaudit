@@ -1,7 +1,7 @@
 {
   "Provider": "aws",
-  "CheckID": "ELB_SECURE_SSL_POLICIES",
-  "CheckTitle": "ELBs without TLS minimum 1.2 or higher security policies",
+  "CheckID": "ELBV2_SECURE_SSL_POLICIES",
+  "CheckTitle": "ELBv2 without TLS minimum 1.2 or higher security policies",
   "Severity": "Medium",
   "Description": "ELB HTTPS and TLS listeners found not using an approved TLS 1.2 or higher security policy (such as ELBSecurityPolicy-TLS-1-2-2017-01).",
   "Risk": "Using outdated TLS policies (such as those allowing TLS 1.0 or 1.1) exposes in-transit traffic to known cryptographic vulnerabilities and man-in-the-middle attacks.",

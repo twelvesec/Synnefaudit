@@ -1,0 +1,22 @@
+{
+  "Provider": "aws",
+  "CheckID": "ELBV2_POST_QUANTUM_TLS_SECURITY_POLICY",
+  "CheckTitle": "ELBv2 HTTPS/TLS listeners not using a Post-Quantum TLS policies",
+  "Severity": "Low",
+  "Description": "HTTPS or TLS listeners on ELBv2 do not make use of a Post-Quantum (PQ) hybrid security policies.",
+  "Risk": "Standard cryptographic key exchanges remain vulnerable to harvest-now-decrypt-later attacks by future quantum computing capabilities.",
+  "RelatedUrls": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html,https://docs.aws.amazon.com/elasticloadbalancing/latest/network/describe-ssl-policies.html, https://aws.amazon.com/blogs/security/protecting-your-secrets-from-tomorrows-quantum-risks/",
+  "Remediation": {
+    "Code": {
+      "CLI": "",
+      "NativeIaC": "",
+      "Other": "",
+      "Terraform": ""
+    },
+    "Recommendation": {
+      "Text": "Consider configuring HTTPS/TLS listeners to use hybrid post-quantum policies such as ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09.",
+      "Urls": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/create-https-listener.html, https://docs.aws.amazon.com/elasticloadbalancing/latest/network/create-listener.html"
+    }
+  },
+  "Notes": ""
+}

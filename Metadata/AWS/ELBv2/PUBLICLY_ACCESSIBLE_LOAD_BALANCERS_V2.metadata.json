@@ -1,7 +1,7 @@
 {
   "Provider": "aws",
-  "CheckID": "PUBLICLY_ACCESSIBLE_LOAD_BALANCERS",
-  "CheckTitle": "Publicly Accessible Load Balancers found",
+  "CheckID": "PUBLICLY_ACCESSIBLE_LOAD_BALANCERS_V2",
+  "CheckTitle": "Publicly Accessible Load Balancers v2 found",
   "Severity": "Medium",
   "Description": "Load Balancers found accessible from the internet.",
   "Risk": "Publicly accessible load balancers increase the risk of sensitive data exposure.",

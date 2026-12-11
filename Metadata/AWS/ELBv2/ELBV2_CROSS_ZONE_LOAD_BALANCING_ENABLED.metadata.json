@@ -1,0 +1,22 @@
+{
+  "Provider": "aws",
+  "CheckID": "ELBV2_CROSS_ZONE_LOAD_BALANCING_ENABLED",
+  "CheckTitle": "ELBv2 cross-zone load balancing disabled",
+  "Severity": "Low",
+  "Description": "Cross-zone load balancing has not been enabled on Network (NLB) or Gateway Load Balancers (GWLB), which can be used to distribute traffic across the registered targets in all enabled Availability Zones.",
+  "Risk": "Disabling cross-zone load balancing can lead to uneven traffic distribution across backend targets in different Availability Zones, impacting availability, and potentially lead to zone outages due to increased traffic.",
+  "RelatedUrls": "https://docs.aws.amazon.com/elasticloadbalancing/latest/network/network-load-balancers.html#cross-zone-load-balancing",
+  "Remediation": {
+    "Code": {
+      "CLI": "",
+      "NativeIaC": "",
+      "Other": "",
+      "Terraform": ""
+    },
+    "Recommendation": {
+      "Text": "Consider enabling cross-zone load balancing on NLBs and GWLBs to ensure balanced traffic distribution across all target zones.",
+      "Urls": "https://docs.aws.amazon.com/elasticloadbalancing/latest/classic/enable-disable-crosszone-lb.html#enable-cross-zone"
+    }
+  },
+  "Notes": ""
+}

@@ -1,0 +1,22 @@
+{
+  "Provider": "aws",
+  "CheckID": "ELB_CLASSIC_CONNECTION_DRAINING_ENABLED",
+  "CheckTitle": "Classic Load Balancer connection draining disabled",
+  "Severity": "Low",
+  "Description": "Connection draining (deregistration delay) has not been enabled for Classic Load Balancers.",
+  "Risk": "Disabling connection draining causes active connections to be abruptly terminated when instances are deregistered or updated.",
+  "RelatedUrls": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/environments-cfg-clb.html",
+  "Remediation": {
+    "Code": {
+      "CLI": "",
+      "NativeIaC": "",
+      "Other": "",
+      "Terraform": ""
+    },
+    "Recommendation": {
+      "Text": "Enable connection draining on Classic Load Balancers to allow inflight requests to complete before instance removal.",
+      "Urls": "https://docs.aws.amazon.com/elasticloadbalancing/latest/classic/config-conn-drain.html#enable-conn-drain"
+    }
+  },
+  "Notes": ""
+}

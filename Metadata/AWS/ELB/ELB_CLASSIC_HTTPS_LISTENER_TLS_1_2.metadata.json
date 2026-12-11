@@ -1,0 +1,22 @@
+{
+  "Provider": "aws",
+  "CheckID": "ELB_CLASSIC_HTTPS_LISTENER_TLS_1_2",
+  "CheckTitle": "Classic Load Balancer with non-secure listeners configured",
+  "Severity": "Medium",
+  "Description": "Classic Elastic Load Balancers found using unencrypted (HTTP) listeners instead of secure HTTPS or SSL/TLS listeners",
+  "Risk": "Supporting outdated protocols like TLS 1.0 or TLS 1.1 exposes traffic to protocol fallback and downgrade attacks.",
+  "RelatedUrls": "https://docs.aws.amazon.com/elasticloadbalancing/latest/classic/elb-security-policy-table.html",
+  "Remediation": {
+    "Code": {
+      "CLI": "",
+      "NativeIaC": "",
+      "Other": "",
+      "Terraform": ""
+    },
+    "Recommendation": {
+      "Text": "Delete HTTP listeners or configure them to redirect all HTTP requests to a secure HTTPS listener. Ensure SSL policies on HTTPS/SSL listeners make use of an approved TLS 1.2+ policy.",
+      "Urls": "https://docs.aws.amazon.com/elasticloadbalancing/latest/classic/elb-add-or-delete-listeners.html"
+    }
+  },
+  "Notes": ""
+}

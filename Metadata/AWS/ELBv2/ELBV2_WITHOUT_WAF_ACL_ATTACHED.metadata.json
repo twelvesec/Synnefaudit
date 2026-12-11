@@ -1,7 +1,7 @@
 {
   "Provider": "aws",
-  "CheckID": "ELB_WITHOUT_WAF_ACL_ATTACHED",
-  "CheckTitle": "ELB with no WAF ACL attached",
+  "CheckID": "ELBV2_WITHOUT_WAF_ACL_ATTACHED",
+  "CheckTitle": "ELBv2 with no WAF ACL attached",
   "Severity": "Low",
   "Description": "ELBs found without a WAF Web ACLs attached.",
   "Risk": "Not having a WAF ACL attached leaves the ELB unprotected against common web threats and attack vectors.",

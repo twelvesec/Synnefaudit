@@ -1,0 +1,22 @@
+{
+  "Provider": "aws",
+  "CheckID": "ELB_CLASSIC_MULTIPLE_AZ_CONFIGURED",
+  "CheckTitle": "Classic Load Balancer not configured across multi-AZ",
+  "Severity": "High",
+  "Description": "Classic Load Balancers do not span multiple Availability Zones (multi-AZ). Multi-AZ is used for fault tolerance, as in the event of one Availability Zone becoming unavailable or having no healthy targets, the load balancer can route traffic to the healthy targets in another Availability Zone.",
+  "Risk": "Single-zone deployments fail to provide high availability during zone outages.",
+  "RelatedUrls": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html#availability-zones",
+  "Remediation": {
+    "Code": {
+      "CLI": "",
+      "NativeIaC": "",
+      "Other": "",
+      "Terraform": ""
+    },
+    "Recommendation": {
+      "Text": "Attach at least two Availability Zones to each Classic Load Balancer.",
+      "Urls": "https://docs.aws.amazon.com/elasticloadbalancing/latest/classic/elb-create-internal-load-balancer.html#create-internal-lb, https://docs.aws.amazon.com/elasticloadbalancing/latest/classic/elb-manage-subnets.html"
+    }
+  },
+  "Notes": ""
+}

@@ -1,0 +1,22 @@
+{
+  "Provider": "aws",
+  "CheckID": "ELB_CLASSIC_CROSS_ZONE_LOAD_BALANCING_ENABLED",
+  "CheckTitle": "Classic Load Balancer cross-zone load balancing disabled",
+  "Severity": "Low",
+  "Description": "Cross-zone load balancing is disabled for Classic Load Balancers.",
+  "Risk": "Uneven distribution of traffic across registered instances in different Availability Zones, leading to potential instance overload.",
+  "RelatedUrls": "https://docs.aws.amazon.com/elasticloadbalancing/latest/classic/introduction.html",
+  "Remediation": {
+    "Code": {
+      "CLI": "",
+      "NativeIaC": "",
+      "Other": "",
+      "Terraform": ""
+    },
+    "Recommendation": {
+      "Text": "Enable cross-zone load balancing to distribute incoming requests evenly across all registered instances regardless of Availability Zone.",
+      "Urls": "https://docs.aws.amazon.com/elasticloadbalancing/latest/classic/enable-disable-crosszone-lb.html"
+    }
+  },
+  "Notes": ""
+}

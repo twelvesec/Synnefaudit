@@ -1,0 +1,22 @@
+{
+  "Provider": "aws",
+  "CheckID": "ELBV2_FIPS_TLS_SECURITY_POLICY",
+  "CheckTitle": "ELBv2 HTTPS/TLS listeners not using a FIPS SSL policy",
+  "Severity": "Medium",
+  "Description": "HTTPS or TLS listeners on ELBv2 are not configured with a FIPS-compliant SSL policy.",
+  "Risk": "Non-FIPS security policies may not meet strict regulatory requirements (such as FedRAMP or HIPAA) for cryptographic module standards.",
+  "RelatedUrls": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html#fips-security-policies, https://docs.aws.amazon.com/elasticloadbalancing/latest/network/describe-ssl-policies.html#fips-security-policies",
+  "Remediation": {
+    "Code": {
+      "CLI": "",
+      "NativeIaC": "",
+      "Other": "",
+      "Terraform": ""
+    },
+    "Recommendation": {
+      "Text": "Configure HTTPS/TLS listeners to use a FIPS-compliant security policy such as ELBSecurityPolicy-TLS13-1-2-FIPS-2023-04. Policies with TLSv1.2 and above are considered secure, and should be chosen unless legacy clients are required to be used in the application that do not support the latest TLS versions.",
+      "Urls": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/create-https-listener.html, https://docs.aws.amazon.com/elasticloadbalancing/latest/network/create-listener.html"
+    }
+  },
+  "Notes": ""
+}

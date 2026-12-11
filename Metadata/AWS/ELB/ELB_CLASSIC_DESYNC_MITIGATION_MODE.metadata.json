@@ -1,0 +1,22 @@
+{
+  "Provider": "aws",
+  "CheckID": "ELB_CLASSIC_DESYNC_MITIGATION_MODE",
+  "CheckTitle": "Classic Load Balancer desync mitigation not in defensive or strictest mode",
+  "Severity": "Medium",
+  "Description": "HTTP desync mitigation mode is not configured to 'defensive' or 'strictest' on Classic Load Balancers. Possible modes are monitor, defensive (default) and strictest.",
+  "Risk": "Permissive desync mitigation leaves the load balancer vulnerable to HTTP Request Smuggling attacks.",
+  "RelatedUrls": "https://docs.aws.amazon.com/elasticloadbalancing/latest/classic/config-desync-mitigation-mode.html#desync-mitigation-modes",
+  "Remediation": {
+    "Code": {
+      "CLI": "",
+      "NativeIaC": "",
+      "Other": "",
+      "Terraform": ""
+    },
+    "Recommendation": {
+      "Text": "Set desync mitigation mode to defensive or strictest for Classic Load Balancers.",
+      "Urls": "https://docs.aws.amazon.com/elasticloadbalancing/latest/classic/config-desync-mitigation-mode.html#update-desync-mitigation-mode"
+    }
+  },
+  "Notes": ""
+}

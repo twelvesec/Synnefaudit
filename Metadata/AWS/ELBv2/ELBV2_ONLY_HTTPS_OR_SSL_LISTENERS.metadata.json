@@ -1,7 +1,7 @@
 {
   "Provider": "aws",
-  "CheckID": "ELB_ONLY_HTTPS_OR_SSL_LISTENERS",
-  "CheckTitle": "ELB with non-secure listeners configured",
+  "CheckID": "ELBV2_ONLY_HTTPS_OR_SSL_LISTENERS",
+  "CheckTitle": "ELBv2 with non-secure listeners configured",
   "Severity": "Medium",
   "Description": "Elastic Load Balancers found using unencrypted (HTTP) listeners instead of secure HTTPS or SSL/TLS listeners.",
   "Risk": "Using HTTP listeners allows data to be transmitted in plaintext across the network, exposing sensitive information, user credentials, and session tokens to interception and eavesdropping.",

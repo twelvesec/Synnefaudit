@@ -1,0 +1,22 @@
+{
+  "Provider": "aws",
+  "CheckID": "ELBV2_NLB_TLS_TERMINATION_ENABLED",
+  "CheckTitle": "Network Load Balancer TLS termination disabled",
+  "Severity": "Medium",
+  "Description": "Network Load Balancers (NLB) (ELBv2) do not have have TLS termination listeners configured.",
+  "Risk": "Without TLS termination, traffic arriving at the NLB is not decrypted or inspected centrally, increasing the risk of unencrypted or unmonitored data in transit, affecting the confidentiality and integrity of data.",
+  "RelatedUrls": "https://docs.aws.amazon.com/prescriptive-guidance/latest/patterns/verify-that-elb-load-balancers-require-tls-termination.html",
+  "Remediation": {
+    "Code": {
+      "CLI": "",
+      "NativeIaC": "",
+      "Other": "",
+      "Terraform": ""
+    },
+    "Recommendation": {
+      "Text": "Configure TLS listeners on Network Load Balancers to enable centralized SSL/TLS termination.",
+      "Urls": "https://docs.aws.amazon.com/elasticloadbalancing/latest/network/listener-update-rules.html"
+    }
+  },
+  "Notes": ""
+}

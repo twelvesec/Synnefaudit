@@ -62,6 +62,9 @@ import software.amazon.awssdk.services.efs.model.DescribeFileSystemsResponse;
 import software.amazon.awssdk.services.efs.model.FileSystemDescription;
 import software.amazon.awssdk.services.elasticache.ElastiCacheAsyncClient;
 import software.amazon.awssdk.services.elasticache.model.*;
+import software.amazon.awssdk.services.elasticloadbalancing.ElasticLoadBalancingAsyncClient;
+import software.amazon.awssdk.services.elasticloadbalancing.model.DescribeLoadBalancersRequest;
+import software.amazon.awssdk.services.elasticloadbalancing.model.LoadBalancerDescription;
 import software.amazon.awssdk.services.elasticloadbalancingv2.ElasticLoadBalancingV2AsyncClient;
 import software.amazon.awssdk.services.elasticloadbalancingv2.model.DescribeLoadBalancersResponse;
 import software.amazon.awssdk.services.elasticloadbalancingv2.model.LoadBalancer;
@@ -149,7 +152,8 @@ public class SharedDataProvider {
     private final EcrAsyncClient ecr;
     private final EfsAsyncClient efs;
     private final ElastiCacheAsyncClient elasticache;
-    private final ElasticLoadBalancingV2AsyncClient elb;
+    private final ElasticLoadBalancingV2AsyncClient elbv2;
+    private final ElasticLoadBalancingAsyncClient elb;
     private final EventBridgeAsyncClient eventBridge;
     private final SchemasAsyncClient schemas;
     private final SecretsManagerAsyncClient secretsmanager;
@@ -170,7 +174,7 @@ public class SharedDataProvider {
     public SharedDataProvider(AccessAnalyzerAsyncClient accessAnalyzer, AcmAsyncClient acm, AutoScalingAsyncClient autoscaling, AthenaAsyncClient athena, BackupAsyncClient backup,
                               CloudFormationAsyncClient cloudformation, CloudFrontAsyncClient cf, CloudTrailAsyncClient cloudTrail,
                               CloudWatchAsyncClient cloudWatch, CloudWatchLogsAsyncClient cloudwatchlogs, CodeBuildAsyncClient codeBuild, DaxAsyncClient dax, DynamoDbAsyncClient dynamodb,
-                              Ec2AsyncClient ec2, EcrAsyncClient ecr, EfsAsyncClient efs, ElastiCacheAsyncClient elasticache, ElasticLoadBalancingV2AsyncClient elb, EventBridgeAsyncClient eventBridge,
+                              Ec2AsyncClient ec2, EcrAsyncClient ecr, EfsAsyncClient efs, ElastiCacheAsyncClient elasticache, ElasticLoadBalancingV2AsyncClient elbv2, ElasticLoadBalancingAsyncClient elb, EventBridgeAsyncClient eventBridge,
                               SecretsManagerAsyncClient secretsmanager, GuardDutyAsyncClient guardduty, IamAsyncClient iam,
                               KafkaAsyncClient kafka, KmsAsyncClient kms, LambdaAsyncClient lambda, NeptuneAsyncClient neptune, SchemasAsyncClient schemas, RdsAsyncClient rds,
                               Route53AsyncClient route53, ResourceExplorer2AsyncClient resourceexplorer2, S3AsyncClient s3, SnsAsyncClient sns,
@@ -192,6 +196,7 @@ public class SharedDataProvider {
         this.ecr = ecr;
         this.efs = efs;
         this.elasticache = elasticache;
+        this.elbv2 = elbv2;
         this.elb = elb;
         this.eventBridge = eventBridge;
         this.secretsmanager = secretsmanager;
@@ -538,11 +543,19 @@ public class SharedDataProvider {
         return getCachedData(key, loader);
     }
 
-    public CompletableFuture<List<LoadBalancer>> getAllLoadBalancers() {
-        String key = "elb:loadbalancers";
+    public CompletableFuture<List<LoadBalancer>> getAllLoadBalancersV2() {
+        String key = "elbv2:loadbalancers";
         Supplier<CompletableFuture<List<LoadBalancer>>> loader = () ->
-            elb.describeLoadBalancers()
+            elbv2.describeLoadBalancers()
                 .thenApply(DescribeLoadBalancersResponse::loadBalancers);
+        return getCachedData(key, loader);
+    }
+
+    public CompletableFuture<List<LoadBalancerDescription>> getAllClassicLoadBalancers() {
+        String key = "elb:classic:loadbalancers";
+        Supplier<CompletableFuture<List<LoadBalancerDescription>>> loader = () ->
+                elb.describeLoadBalancers()
+                        .thenApply(software.amazon.awssdk.services.elasticloadbalancing.model.DescribeLoadBalancersResponse::loadBalancerDescriptions);
         return getCachedData(key, loader);
     }
 

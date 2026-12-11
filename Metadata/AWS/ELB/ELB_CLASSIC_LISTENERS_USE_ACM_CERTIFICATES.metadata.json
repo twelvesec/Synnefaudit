@@ -1,0 +1,22 @@
+{
+  "Provider": "aws",
+  "CheckID": "ELB_CLASSIC_LISTENERS_USE_ACM_CERTIFICATES",
+  "CheckTitle": "Classic Load Balancer listeners not using ACM certificates",
+  "Severity": "Medium",
+  "Description": "Classic Load Balancers found with HTTPS or SSL listeners that do not use SSL/TLS certificates managed by AWS Certificate Manager (ACM).",
+  "Risk": "Managing SSL/TLS certificates outside of ACM (such as in IAM) requires manual rotation and renewal, increasing the risk of expired certificates causing service outages or weak key management practices.",
+  "RelatedUrls": "https://docs.aws.amazon.com/elasticloadbalancing/latest/classic/elb-https-load-balancers.html, https://docs.aws.amazon.com/acm/latest/userguide/acm-overview.html",
+  "Remediation": {
+    "Code": {
+      "CLI": "",
+      "NativeIaC": "",
+      "Other": "",
+      "Terraform": ""
+    },
+    "Recommendation": {
+      "Text": "Provision or import SSL/TLS certificates using AWS Certificate Manager (ACM) and update all HTTPS and SSL listeners on Classic Load Balancers to use ACM-managed certificates.",
+      "Urls": "https://docs.aws.amazon.com/acm/latest/userguide/gs-acm-request-public.html, https://docs.aws.amazon.com/elasticloadbalancing/latest/classic/elb-update-ssl-cert.html"
+    }
+  },
+  "Notes": ""
+}

@@ -1,0 +1,22 @@
+{
+  "Provider": "aws",
+  "CheckID": "ELBV2_MULTIPLE_AZ_CONFIGURED",
+  "CheckTitle": "ELBv2 not configured across multiple Availability Zones",
+  "Severity": "High",
+  "Description": "ELBv2 found deployed in a single Availability Zone.",
+  "Risk": "Deploying in a single Availability Zone creates a single point of failure during zonal outages, impacting the availability of services and potentially extended downtime.",
+  "RelatedUrls": "https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/how-elastic-load-balancing-works.html#availability-zones",
+  "Remediation": {
+    "Code": {
+      "CLI": "",
+      "NativeIaC": "",
+      "Other": "",
+      "Terraform": ""
+    },
+    "Recommendation": {
+      "Text": "Ensure load balancers are configured to span at least two Availability Zones for high availability.",
+      "Urls": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-subnets.html, https://docs.aws.amazon.com/elasticloadbalancing/latest/network/availability-zones.html"
+    }
+  },
+  "Notes": ""
+}

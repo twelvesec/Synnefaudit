@@ -1,0 +1,22 @@
+{
+  "Provider": "aws",
+  "CheckID": "ELB_CLASSIC_NOT_INTERNET_FACING",
+  "CheckTitle": "Publicly accessible Classic Load Balancer found",
+  "Severity": "Medium",
+  "Description": "Classic Load Balancers were found being accessible from the internet.",
+  "Risk": "Internet-facing load balancers increase the attack surface and risk exposing internal backend servers directly to public traffic.",
+  "RelatedUrls": "https://docs.aws.amazon.com/elasticloadbalancing/latest/classic/elb-internal-load-balancers.html",
+  "Remediation": {
+    "Code": {
+      "CLI": "",
+      "NativeIaC": "",
+      "Other": "",
+      "Terraform": ""
+    },
+    "Recommendation": {
+      "Text": "Review internet-facing Classic Load Balancers and re-create them as internal load balancers if public accessibility is not required.",
+      "Urls": "https://docs.aws.amazon.com/elasticloadbalancing/latest/classic/elb-create-internal-load-balancer.html"
+    }
+  },
+  "Notes": ""
+}

@@ -1,0 +1,22 @@
+{
+  "Provider": "aws",
+  "CheckID": "ELB_CLASSIC_ACCESS_LOGS_S3_ENABLED",
+  "CheckTitle": "Classic Load Balancer access logs to S3 disabled",
+  "Severity": "Medium",
+  "Description": "Classic Load Balancers found with access logging to S3 disabled.",
+  "Risk": "Disabling access logging prevents auditing of incoming traffic, hindering security investigations and compliance checks.",
+  "RelatedUrls": "https://docs.aws.amazon.com/elasticloadbalancing/latest/classic/access-log-collection.html",
+  "Remediation": {
+    "Code": {
+      "CLI": "",
+      "NativeIaC": "",
+      "Other": "",
+      "Terraform": ""
+    },
+    "Recommendation": {
+      "Text": "Enable access logging and specify an Amazon S3 bucket to capture request details.",
+      "Urls": "https://docs.aws.amazon.com/elasticloadbalancing/latest/classic/enable-access-logs.html"
+    }
+  },
+  "Notes": ""
+}

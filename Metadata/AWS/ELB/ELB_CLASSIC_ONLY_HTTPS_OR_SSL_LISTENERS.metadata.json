@@ -1,0 +1,22 @@
+{
+  "Provider": "aws",
+  "CheckID": "ELB_CLASSIC_ONLY_HTTPS_OR_SSL_LISTENERS",
+  "CheckTitle": "Classic Load Balancer using unencrypted HTTP listeners",
+  "Severity": "High",
+  "Description": "Classic Load Balancers found not using HTTPS or SSL encrypted listeners.",
+  "Risk": "Unencrypted HTTP listeners expose data in transit to eavesdropping, interception, and man-in-the-middle attacks.",
+  "RelatedUrls": "https://docs.aws.amazon.com/elasticloadbalancing/latest/classic/elb-listener-config.html",
+  "Remediation": {
+    "Code": {
+      "CLI": "",
+      "NativeIaC": "",
+      "Other": "",
+      "Terraform": ""
+    },
+    "Recommendation": {
+      "Text": "Configure listeners for Classic Load Balancers to use HTTPS or SSL protocols only.",
+      "Urls": "https://docs.aws.amazon.com/elasticloadbalancing/latest/classic/elb-add-or-delete-listeners.html"
+    }
+  },
+  "Notes": ""
+}

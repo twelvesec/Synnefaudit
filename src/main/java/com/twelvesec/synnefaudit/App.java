@@ -50,6 +50,7 @@ import software.amazon.awssdk.services.ec2.Ec2AsyncClient;
 import software.amazon.awssdk.services.ecr.EcrAsyncClient;
 import software.amazon.awssdk.services.efs.EfsAsyncClient;
 import software.amazon.awssdk.services.elasticache.ElastiCacheAsyncClient;
+import software.amazon.awssdk.services.elasticloadbalancing.ElasticLoadBalancingAsyncClient;
 import software.amazon.awssdk.services.elasticloadbalancingv2.ElasticLoadBalancingV2AsyncClient;
 import software.amazon.awssdk.services.eventbridge.EventBridgeAsyncClient;
 import software.amazon.awssdk.services.glue.GlueAsyncClient;
@@ -100,7 +101,8 @@ public class App {
     private static SsmAsyncClient ssm;
     private static SsmIncidentsAsyncClient ssm_inc;
     private static EcrAsyncClient ecr;
-    private static ElasticLoadBalancingV2AsyncClient elb;
+    private static ElasticLoadBalancingV2AsyncClient elbv2;
+    private static ElasticLoadBalancingAsyncClient elb;
     private static ElastiCacheAsyncClient elasticache;
     private static DrsAsyncClient drs;
     private static SecretsManagerAsyncClient secretsmanager;
@@ -188,7 +190,7 @@ public class App {
         try {
             sharedDataProvider = new SharedDataProvider(
                     accessAnalyzer, acm, autoscaling, athena, backup, cloudformation, cf, cloudTrail, cloudWatch, cloudWatchLogs, codeBuild, dax, dynamodb, ec2, ecr, efs, elasticache,
-                    elb, eventBridge, secretsmanager, guardduty, iam, kafka, kms, lambda, neptune, schemas, rds, route53, resourceexplorer2, s3, sns, ssm, sts, support);
+                    elbv2, elb, eventBridge, secretsmanager, guardduty, iam, kafka, kms, lambda, neptune, schemas, rds, route53, resourceexplorer2, s3, sns, ssm, sts, support);
 
             List<CloudCheck> checks = getAWSChecks();
             printer.printSectionHeader(ReportPrinter.CHECKS_SUMMARY);
@@ -358,17 +360,17 @@ public class App {
         formatter.printOptions(pw, 100, generalOpts, 2, 4);
         pw.println();
 
-        pw.println("LIVE SCAN MODE OPTIONS (Requires target destination properties):");
+        pw.println("LIVE SCAN MODE OPTIONS:");
         Options liveCoreOpts = new Options();
         liveCoreOpts.addOption(Option.builder().longOpt("region").hasArg().argName("REGION").desc("Target cloud scope deployment geography").build());
         liveCoreOpts.addOption(Option.builder().longOpt("outdir").hasArg().argName("OUTDIR").desc("Target path where audit assets drop").build());
         formatter.printOptions(pw, 100, liveCoreOpts, 2, 4);
         pw.println();
 
-        pw.println("LIVE SCAN AUTHENTICATION (Specify exactly ONE option below):");
+        pw.println("LIVE SCAN AUTHENTICATION:");
         Options authOpts = new Options();
         authOpts.addOption(Option.builder().longOpt("profile").hasArg().argName("PROFILE").desc("Named credential map stored via local AWS config file").build());
-        authOpts.addOption(Option.builder().longOpt("env").desc("Pulls active execution variables straight out of environmental runtime memory environment").build());
+//        authOpts.addOption(Option.builder().longOpt("env").desc("Pulls active execution variables straight out of environmental runtime memory environment").build());
         formatter.printOptions(pw, 100, authOpts, 2, 4);
         pw.println();
 
@@ -409,6 +411,7 @@ public class App {
                 new ACMCertificatesCheck(writer, sharedDataProvider, acm, config.path("aws").path("acmCertificates")),
                 new AthenaCheck(writer, sharedDataProvider, athena),
                 new BackupCheck(writer, sharedDataProvider, backup),
+                new ClassicELBCheck(writer, sharedDataProvider, elb, config.path("aws").path("elb")),
                 new CloudFormationCheck(writer, sharedDataProvider, cloudformation),
                 new CloudFrontCheck(writer, sharedDataProvider, cf, waf),
                 new CloudTrailCheck(writer, sharedDataProvider, cloudTrail, cloudWatchLogs,config.path("aws").path("cloudtrail")),
@@ -421,7 +424,7 @@ public class App {
                 new ECRCheck(writer, sharedDataProvider, ecr),
                 new EFSCheck(writer, sharedDataProvider, efs),
                 new ElastiCacheCheck(writer, sharedDataProvider, elasticache),
-                new ELBCheck(writer, sharedDataProvider, elb, waf, config.path("aws").path("elb")),
+                new ELBv2Check(writer, sharedDataProvider, elbv2, waf, config.path("aws").path("elb")),
                 new EnabledServicesCheck(writer, sharedDataProvider, secretsmanager, drs,
                         macie2, securityHub, waf),
                 new EventBridgeCheck(writer, sharedDataProvider, schemas, sts),
@@ -466,7 +469,8 @@ public class App {
         ssm                 = awsDependencyFactory.getClient(SsmAsyncClient.class);
         ssm_inc             = awsDependencyFactory.getClient(SsmIncidentsAsyncClient.class);
         ecr                 = awsDependencyFactory.getClient(EcrAsyncClient.class);
-        elb                 = awsDependencyFactory.getClient(ElasticLoadBalancingV2AsyncClient.class);
+        elbv2               = awsDependencyFactory.getClient(ElasticLoadBalancingV2AsyncClient.class);
+        elb                 = awsDependencyFactory.getClient(ElasticLoadBalancingAsyncClient.class);
         elasticache         = awsDependencyFactory.getClient(ElastiCacheAsyncClient.class);
         drs                 = awsDependencyFactory.getClient(DrsAsyncClient.class);
         secretsmanager      = awsDependencyFactory.getClient(SecretsManagerAsyncClient.class);
