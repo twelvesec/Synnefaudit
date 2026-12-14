@@ -35,21 +35,18 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 public class EnabledServicesCheck implements CloudCheck {
-    private List<SecretListEntry> allSecrets;
     private final DataWriter writer;
     private final SharedDataProvider sharedDataProvider;
-    private final SecretsManagerAsyncClient secretsManager;
     private final DrsAsyncClient drs;
     private final Macie2AsyncClient macie2;
     private final SecurityHubAsyncClient securityHub;
     private final Wafv2AsyncClient waf;
 
     public EnabledServicesCheck(DataWriter writer, SharedDataProvider sharedDataProvider,
-            SecretsManagerAsyncClient secretsManager, DrsAsyncClient drs, Macie2AsyncClient macie2,
+            DrsAsyncClient drs, Macie2AsyncClient macie2,
             SecurityHubAsyncClient securityHub, Wafv2AsyncClient waf) {
         this.writer = writer;
         this.sharedDataProvider = sharedDataProvider;
-        this.secretsManager = secretsManager;
         this.drs = drs;
         this.macie2 = macie2;
         this.securityHub = securityHub;
@@ -65,7 +62,6 @@ public class EnabledServicesCheck implements CloudCheck {
             this.allSecrets = s;
 
             List<Supplier<CheckResult>> checksList = List.of(
-                    wrapCheck(this::checkSecretManagerSecretsWithRotationDisabled, AWSFinding.SECRETS_MANAGER_SECRETS_ROTATION_DISABLED, this::reportError),
                     wrapCheck(this::checkDRSDisabled,                          AWSFinding.DRS_NOT_ENABLED, this::reportError),
                     wrapCheck(this::checkMacieIsDisabled,                      AWSFinding.MACIE_NOT_ENABLED, this::reportError),
                     wrapCheck(this::checkSecurityHubIsDisabled,                AWSFinding.SECURITY_HUB_NOT_ENABLED, this::reportError),
@@ -78,43 +74,6 @@ public class EnabledServicesCheck implements CloudCheck {
     @Override
     public void reportError(CloudCheck.ErrorReport report) {
         writer.addToBuffer(report.finding(), report.message(), report.status());
-    }
-    
-    private Status checkSecretManagerSecretsWithRotationDisabled() { 
-        if (allSecrets.isEmpty()) {
-            writer.addToBuffer(AWSFinding.SECRETS_MANAGER_SECRETS_ROTATION_DISABLED, 
-                Text.NO_SECRETS_MANAGER_SECRETS_FOUND.toString(), Status.NOT_APPLICABLE);
-            return Status.NOT_APPLICABLE;
-        }
-
-        List<Map<String,Object>> result = allSecrets.stream()
-            .map(secret -> {
-                String name = secret.name();
-                Status s;
-                ObjectNode r;
-                try {
-                    DescribeSecretResponse response = secretsManager.describeSecret(
-                        DescribeSecretRequest.builder().secretId(name).build()
-                    ).join();
-                    boolean violation = response.rotationEnabled() == null || !response.rotationEnabled();
-                    s = violation ? Status.FAIL : Status.PASS;
-                    r = MAPPER.valueToTree(response.toBuilder());
-                } catch (Exception e) {
-                    s = Status.FAIL_EXCEPTION;
-                    r = MAPPER.createObjectNode().put(Text.ERROR.toString(),
-                                                Text.EXCEPTION.toString().concat(e.getMessage()));
-                }
-
-                Map<String,Object> inner = new HashMap<>();
-                inner.put(Text.STATUS.toString(), s);
-                inner.put(Text.RESULT.toString(), r);
-                return Map.<String,Object>of(name, inner);
-            })
-            .toList();
-
-        Status status = getOverallStatus(result);
-        writer.addToBuffer(AWSFinding.SECRETS_MANAGER_SECRETS_ROTATION_DISABLED, result, status);
-        return status;
     }
 
     private Status checkDRSDisabled() {
