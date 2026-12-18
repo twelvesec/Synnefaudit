@@ -1,0 +1,22 @@
+{
+  "Provider": "aws",
+  "CheckID": "CLOUDTRAIL_THREAT_DETECTION_ENUMERATION",
+  "CheckTitle": "Potential enumeration threats detected in CloudTrail",
+  "Severity": "High",
+  "Description": "AWS CloudTrail logs indicate potential reconnaissance or enumeration activity, where a single IAM principal invoked an unusually high number of distinct read/list/describe API actions within a 24-hour window.",
+  "Risk": "Attackers commonly enumerate IAM identities, permissions, and cloud resources after compromising credentials to map the environment and identify privilege escalation or lateral movement paths.",
+  "RelatedUrls": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events.html, https://attack.mitre.org/tactics/TA0007/",
+  "Remediation": {
+    "Code": {
+      "CLI": "",
+      "NativeIaC": "",
+      "Other": "",
+      "Terraform": ""
+    },
+    "Recommendation": {
+      "Text": "Investigate the flagged IAM principals and their CloudTrail event history. If unauthorized, revoke active sessions, rotate or deactivate compromised credentials, and enforce least-privilege IAM policies.",
+      "Urls": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp_control-access_disable-perms.html"
+    }
+  },
+  "Notes": ""
+}

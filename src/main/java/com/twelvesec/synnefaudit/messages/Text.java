@@ -97,6 +97,9 @@ public enum Text {
 
     NO_CLOUDTRAIL_TRAILS_CONFIGURED_FOUND("No CloudTrail trails found configured for account/region."),
     NO_ROOT_ACTIVITY_FOUND("No root activity found."),
+    NO_CLOUDTRAIL_ENUMERATION_DETECTED("No potential enumeration activity detected in CloudTrail."),
+    NO_CLOUDTRAIL_LLM_JACKING_DETECTED("No potential LLM jacking activity detected in CloudTrail."),
+    NO_CLOUDTRAIL_PRIV_ESC_DETECTED("No potential privilege escalation activity detected in CloudTrail."),
 
     NO_RESOURCE_EXPLORER_INDEXES_FOUND("No Resource Explorer indexes found."),
 

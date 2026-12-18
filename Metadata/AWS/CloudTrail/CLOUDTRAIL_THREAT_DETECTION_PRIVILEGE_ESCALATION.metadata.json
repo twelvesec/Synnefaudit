@@ -1,0 +1,22 @@
+{
+  "Provider": "aws",
+  "CheckID": "CLOUDTRAIL_THREAT_DETECTION_PRIVILEGE_ESCALATION",
+  "CheckTitle": "Potential privilege escalation threats detected in CloudTrail",
+  "Severity": "Critical",
+  "Description": "AWS CloudTrail logs indicate potential privilege escalation activity, where an IAM principal performed high-risk identity or policy modification actions (such as attaching policies, creating policy versions, or modifying assume-role trust policies) within a 24-hour window.",
+  "Risk": "Successful privilege escalation allows an attacker with limited initial access to gain administrative control over the AWS account, bypass security controls, and access or destroy critical resources.",
+  "RelatedUrls": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/view-cloudtrail-events.html, https://attack.mitre.org/tactics/TA0004/",
+  "Remediation": {
+    "Code": {
+      "CLI": "",
+      "NativeIaC": "",
+      "Other": "",
+      "Terraform": ""
+    },
+    "Recommendation": {
+      "Text": "Immediately investigate the flagged IAM principals and revert any unauthorized policy, role, or credential changes. Revoke active sessions, rotate compromised credentials, and enforce permission boundaries and least-privilege IAM policies.",
+      "Urls": "https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html#grant-least-privilege"
+    }
+  },
+  "Notes": ""
+}

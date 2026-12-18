@@ -29,6 +29,7 @@ public class CloudTrailCheck implements CloudCheck {
     private List<TrailInfo> allTrails;
     private List<String> allS3BucketNames;
     private List<LogGroup> allLogGroups;
+    private int threatDetectHours;
     private final DataWriter writer;
     private final SharedDataProvider sharedDataProvider;
     private final CloudTrailAsyncClient cloudTrail;
@@ -42,6 +43,8 @@ public class CloudTrailCheck implements CloudCheck {
         this.cloudTrail = cloudTrail;
         this.cloudWatchLogs = cloudWatchLogs;
         this.config = config;
+
+        threatDetectHours = Integer.parseInt(config.path(("threat_detect_hours")).toString());
     }
 
     @Override
@@ -68,7 +71,10 @@ public class CloudTrailCheck implements CloudCheck {
                         wrapCheck(this::checkCloudTrailEnabledInAllRegions,                 AWSFinding.CLOUDTRAIL_ENABLED_IN_ALL_REGIONS, this::reportError),
                         wrapCheck(this::checkCloudTrailLogFileValidationEnabled,            AWSFinding.CLOUDTRAIL_LOG_FILE_VALIDATION_ENABLED, this::reportError),
                         wrapCheck(this::checkCloudTrailLoggingManagementEventsInAllRegions, AWSFinding.CLOUDTRAIL_LOGGING_MANAGEMENT_EVENTS_ALL_REGIONS, this::reportError),
-                        wrapCheck(this::checkCloudTrailLogsEncryptedAtRestWithKMS,          AWSFinding.CLOUDTRAIL_LOGS_ENCRYPTED_AT_REST_KMS, this::reportError)
+                        wrapCheck(this::checkCloudTrailLogsEncryptedAtRestWithKMS,          AWSFinding.CLOUDTRAIL_LOGS_ENCRYPTED_AT_REST_KMS, this::reportError),
+                        wrapCheck(this::checkCloudTrailThreatDetectionEnumeration,          AWSFinding.CLOUDTRAIL_THREAT_DETECTION_ENUMERATION, this::reportError),
+                        wrapCheck(this::checkCloudTrailThreatDetectionLlmJacking,           AWSFinding.CLOUDTRAIL_THREAT_DETECTION_LLM_JACKING, this::reportError),
+                        wrapCheck(this::checkCloudTrailThreatDetectionPrivilegeEscalation,  AWSFinding.CLOUDTRAIL_THREAT_DETECTION_PRIVILEGE_ESCALATION, this::reportError)
                     );
                     return runChecksInList(checksList, writer);
                 });
@@ -554,5 +560,201 @@ public class CloudTrailCheck implements CloudCheck {
         Status status = getOverallStatus(result);
         writer.addToBuffer(AWSFinding.CLOUDTRAIL_LOGS_ENCRYPTED_AT_REST_KMS, result, status);
         return status;
+    }
+
+    private Status checkCloudTrailThreatDetectionEnumeration() {
+        List<String> enumerationActions = getStringList(config.path("enumeration_actions"));
+        Instant startTime = Instant.now().minus(threatDetectHours, ChronoUnit.HOURS);
+        double thresholdRatio = Double.parseDouble(config.path(("threshold_enumeration_ratio")).toString());
+
+        try {
+            Map<String, Set<String>> actorActions = new HashMap<>();
+            String nextToken = null;
+
+            do {
+                LookupEventsRequest.Builder reqBuilder = LookupEventsRequest.builder()
+                        .startTime(startTime)
+                        .endTime(Instant.now());
+                if (nextToken != null) {
+                    reqBuilder.nextToken(nextToken);
+                }
+
+                LookupEventsResponse response = cloudTrail.lookupEvents(reqBuilder.build()).join();
+                for (Event event : response.events()) {
+                    String eventName = event.eventName();
+                    if (eventName != null && enumerationActions.contains(eventName)) {
+                        String actor = event.username() != null ? event.username() : "unknown";
+                        actorActions.computeIfAbsent(actor, k -> new HashSet<>()).add(eventName);
+                    }
+                }
+                nextToken = response.nextToken();
+            } while (nextToken != null);
+
+            if (actorActions.isEmpty()) {
+                writer.addToBuffer(AWSFinding.CLOUDTRAIL_THREAT_DETECTION_ENUMERATION,
+                        Text.NO_CLOUDTRAIL_ENUMERATION_DETECTED.toString(), Status.PASS);
+                return Status.PASS;
+            }
+
+            int thresholdCount = (int) Math.ceil(enumerationActions.size() * thresholdRatio);
+            List<Map<String, Object>> result = actorActions.entrySet().stream()
+                    .map(entry -> {
+                        String actor = entry.getKey();
+                        Set<String> actions = entry.getValue();
+                        boolean threatDetected = actions.size() >= thresholdCount;
+                        Status s = threatDetected ? Status.FAIL : Status.PASS;
+
+                        ObjectNode r = MAPPER.createObjectNode();
+                        r.put("actor", actor);
+                        r.put("distinctActionsCount", actions.size());
+                        r.put("threshold", thresholdCount);
+                        r.set("actions", MAPPER.valueToTree(actions));
+
+                        Map<String, Object> inner = new HashMap<>();
+                        inner.put(Text.STATUS.toString(), s);
+                        inner.put(Text.RESULT.toString(), r);
+                        return Map.<String, Object>of(actor, inner);
+                    })
+                    .toList();
+
+            Status status = getOverallStatus(result);
+            writer.addToBuffer(AWSFinding.CLOUDTRAIL_THREAT_DETECTION_ENUMERATION, result, status);
+            return status;
+        } catch (Exception e) {
+            ObjectNode r = MAPPER.createObjectNode().put(Text.ERROR.toString(),
+                    Text.EXCEPTION.toString().concat(e.getMessage()));
+            writer.addToBuffer(AWSFinding.CLOUDTRAIL_THREAT_DETECTION_ENUMERATION, r, Status.FAIL_EXCEPTION);
+            return Status.FAIL_EXCEPTION;
+        }
+    }
+
+    private Status checkCloudTrailThreatDetectionLlmJacking() {
+        int thresholdCount  = Integer.parseInt(config.path(("threshold_llm")).toString());
+        List<String> llmJackingActions = getStringList(config.path("llm_jacking_actions"));
+        Instant startTime = Instant.now().minus(threatDetectHours, ChronoUnit.HOURS);
+
+        try {
+            Map<String, Set<String>> actorActions = new HashMap<>();
+            String nextToken = null;
+
+            do {
+                LookupEventsRequest.Builder reqBuilder = LookupEventsRequest.builder()
+                        .startTime(startTime)
+                        .endTime(Instant.now());
+                if (nextToken != null) {
+                    reqBuilder.nextToken(nextToken);
+                }
+
+                LookupEventsResponse response = cloudTrail.lookupEvents(reqBuilder.build()).join();
+                for (Event event : response.events()) {
+                    String eventName = event.eventName();
+                    if (eventName != null && llmJackingActions.contains(eventName)) {
+                        String actor = event.username() != null ? event.username() : "unknown";
+                        actorActions.computeIfAbsent(actor, k -> new HashSet<>()).add(eventName);
+                    }
+                }
+                nextToken = response.nextToken();
+            } while (nextToken != null);
+
+            if (actorActions.isEmpty()) {
+                writer.addToBuffer(AWSFinding.CLOUDTRAIL_THREAT_DETECTION_LLM_JACKING,
+                        Text.NO_CLOUDTRAIL_LLM_JACKING_DETECTED.toString(), Status.PASS);
+                return Status.PASS;
+            }
+
+            List<Map<String, Object>> result = actorActions.entrySet().stream()
+                    .map(entry -> {
+                        String actor = entry.getKey();
+                        Set<String> actions = entry.getValue();
+                        boolean threatDetected = actions.size() >= thresholdCount;
+                        Status s = threatDetected ? Status.FAIL : Status.PASS;
+
+                        ObjectNode r = MAPPER.createObjectNode();
+                        r.put("actor", actor);
+                        r.put("distinctActionsCount", actions.size());
+                        r.put("threshold", thresholdCount);
+                        r.set("actions", MAPPER.valueToTree(actions));
+
+                        Map<String, Object> inner = new HashMap<>();
+                        inner.put(Text.STATUS.toString(), s);
+                        inner.put(Text.RESULT.toString(), r);
+                        return Map.<String, Object>of(actor, inner);
+                    })
+                    .toList();
+
+            Status status = getOverallStatus(result);
+            writer.addToBuffer(AWSFinding.CLOUDTRAIL_THREAT_DETECTION_LLM_JACKING, result, status);
+            return status;
+        } catch (Exception e) {
+            ObjectNode r = MAPPER.createObjectNode().put(Text.ERROR.toString(),
+                    Text.EXCEPTION.toString().concat(e.getMessage()));
+            writer.addToBuffer(AWSFinding.CLOUDTRAIL_THREAT_DETECTION_LLM_JACKING, r, Status.FAIL_EXCEPTION);
+            return Status.FAIL_EXCEPTION;
+        }
+    }
+
+    private Status checkCloudTrailThreatDetectionPrivilegeEscalation() {
+        List<String> privEscActions = getStringList(config.path("priv_esc_actions"));
+        int thresholdCount  = Integer.parseInt(config.path(("threshold_privesc")).toString());
+        Instant startTime = Instant.now().minus(threatDetectHours, ChronoUnit.HOURS);
+
+        try {
+            Map<String, Set<String>> actorActions = new HashMap<>();
+            String nextToken = null;
+
+            do {
+                LookupEventsRequest.Builder reqBuilder = LookupEventsRequest.builder()
+                        .startTime(startTime)
+                        .endTime(Instant.now());
+                if (nextToken != null) {
+                    reqBuilder.nextToken(nextToken);
+                }
+
+                LookupEventsResponse response = cloudTrail.lookupEvents(reqBuilder.build()).join();
+                for (Event event : response.events()) {
+                    String eventName = event.eventName();
+                    if (eventName != null && privEscActions.contains(eventName)) {
+                        String actor = event.username() != null ? event.username() : "unknown";
+                        actorActions.computeIfAbsent(actor, k -> new HashSet<>()).add(eventName);
+                    }
+                }
+                nextToken = response.nextToken();
+            } while (nextToken != null);
+
+            if (actorActions.isEmpty()) {
+                writer.addToBuffer(AWSFinding.CLOUDTRAIL_THREAT_DETECTION_PRIVILEGE_ESCALATION,
+                        Text.NO_CLOUDTRAIL_PRIV_ESC_DETECTED.toString(), Status.PASS);
+                return Status.PASS;
+            }
+
+            List<Map<String, Object>> result = actorActions.entrySet().stream()
+                    .map(entry -> {
+                        String actor = entry.getKey();
+                        Set<String> actions = entry.getValue();
+                        boolean threatDetected = actions.size() >= thresholdCount;
+                        Status s = threatDetected ? Status.FAIL : Status.PASS;
+
+                        ObjectNode r = MAPPER.createObjectNode();
+                        r.put("actor", actor);
+                        r.put("distinctActionsCount", actions.size());
+                        r.put("threshold", thresholdCount);
+                        r.set("actions", MAPPER.valueToTree(actions));
+
+                        Map<String, Object> inner = new HashMap<>();
+                        inner.put(Text.STATUS.toString(), s);
+                        inner.put(Text.RESULT.toString(), r);
+                        return Map.<String, Object>of(actor, inner);
+                    })
+                    .toList();
+
+            Status status = getOverallStatus(result);
+            writer.addToBuffer(AWSFinding.CLOUDTRAIL_THREAT_DETECTION_PRIVILEGE_ESCALATION, result, status);
+            return status;
+        } catch (Exception e) {
+            ObjectNode r = MAPPER.createObjectNode().put(Text.ERROR.toString(),
+                    Text.EXCEPTION.toString().concat(e.getMessage()));
+            writer.addToBuffer(AWSFinding.CLOUDTRAIL_THREAT_DETECTION_PRIVILEGE_ESCALATION, r, Status.FAIL_EXCEPTION);
+            return Status.FAIL_EXCEPTION;
+        }
     }
 }

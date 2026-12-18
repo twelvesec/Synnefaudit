@@ -1,0 +1,22 @@
+{
+  "Provider": "aws",
+  "CheckID": "CLOUDTRAIL_THREAT_DETECTION_LLM_JACKING",
+  "CheckTitle": "Potential LLM jacking threats detected in CloudTrail",
+  "Severity": "High",
+  "Description": "AWS CloudTrail logs indicate potential LLM jacking activity, where an IAM principal enumerated, enabled, or invoked Amazon Bedrock foundation models within a 24-hour window.",
+  "Risk": "Unauthorized actors who hijack cloud-hosted LLMs can incur massive compute and token billing charges, abuse model quotas, and exfiltrate sensitive data via compromised credentials.",
+  "RelatedUrls": "https://docs.aws.amazon.com/bedrock/latest/userguide/logging-using-cloudtrail.html",
+  "Remediation": {
+    "Code": {
+      "CLI": "",
+      "NativeIaC": "",
+      "Other": "",
+      "Terraform": ""
+    },
+    "Recommendation": {
+      "Text": "Audit the flagged IAM principals and verify whether Amazon Bedrock model access is authorized. Revoke compromised credentials, restrict bedrock:* permissions using least privilege or SCPs, and enable Bedrock model invocation logging.",
+      "Urls": "https://docs.aws.amazon.com/bedrock/latest/userguide/security-iam.html"
+    }
+  },
+  "Notes": ""
+}
