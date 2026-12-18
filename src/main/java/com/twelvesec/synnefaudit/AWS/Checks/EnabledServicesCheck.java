@@ -59,8 +59,6 @@ public class EnabledServicesCheck implements CloudCheck {
                 .exceptionally(ex -> null);
 
         return secrets.thenCompose(s -> {
-            this.allSecrets = s;
-
             List<Supplier<CheckResult>> checksList = List.of(
                     wrapCheck(this::checkDRSDisabled,                          AWSFinding.DRS_NOT_ENABLED, this::reportError),
                     wrapCheck(this::checkMacieIsDisabled,                      AWSFinding.MACIE_NOT_ENABLED, this::reportError),

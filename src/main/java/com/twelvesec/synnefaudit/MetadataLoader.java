@@ -95,7 +95,15 @@ public final class MetadataLoader {
             default -> "Unknown";
         };
 
-        return Paths.get(METADATA_DIR, providerDir).toString();
+        return Paths.get(resolveMetadataDir(), providerDir).toString();
+    }
+
+    /** Packaged builds pass the location of the Metadata folder via -Dsynnefaudit.metadata (see build.ps1 / build.sh). */
+    private static String resolveMetadataDir() {
+        String configured = System.getProperty("synnefaudit.metadata");
+        if (configured == null || configured.isBlank()) return METADATA_DIR;
+        if (Files.isDirectory(Paths.get(configured))) return configured;
+        return METADATA_DIR;
     }
 
     private static boolean isValidFileName(String fileName) {

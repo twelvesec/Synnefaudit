@@ -154,15 +154,25 @@ public class App {
     private static boolean completedNormally = false;
     private static int exitCode = 0;
 
-    static void main(String[] args) {
+    /** Packaged builds pass the location of the user-editable config via -Dsynnefaudit.config (see build.ps1 / build.sh). */
+    private static String resolveConfigPath() {
+        String configured = System.getProperty("synnefaudit.config");
+        if (configured == null || configured.isBlank()) return CONFIG_FILE_PATH;
+        if (Files.isRegularFile(Paths.get(configured))) return configured;
+        System.err.println("Warning: config file not found at " + configured + ". Using built-in defaults.");
+        return CONFIG_FILE_PATH;
+    }
+
+    public static void main(String[] args) {
         Instant start = Instant.now();
         printer = new ReportPrinter();
         PROVIDER = Provider.AWS;
 
         retrieveUserParameters(args);
-        config = AuditConfig.load(CONFIG_FILE_PATH);
+        config = AuditConfig.load(resolveConfigPath());
 
         printer.printLogo();
+        System.out.println("synnefaudit " + Version.display());
 
         if (fromJsonPath != null) {
             System.out.println("Executing local standalone translation from historical source payload: " + fromJsonPath);
@@ -257,6 +267,7 @@ public class App {
     private static void retrieveUserParameters(String[] args) {
         Options options = new Options();
         options.addOption(Option.builder("h").longOpt("help").desc("Show this help message").build());
+        options.addOption(Option.builder("v").longOpt("version").desc("Print the tool version and exit").build());
         options.addOption(Option.builder().longOpt("region").hasArg().argName("REGION").desc("AWS region").build());
         options.addOption(Option.builder().longOpt("outdir").hasArg().argName("OUTDIR").desc("Output directory path").build());
         options.addOption(Option.builder().longOpt("profile").hasArg().argName("PROFILE").desc("AWS CLI profile name").build());
@@ -278,6 +289,11 @@ public class App {
 
         if (cmd.hasOption("help")) {
             printGroupedHelp();
+            System.exit(0);
+        }
+
+        if (cmd.hasOption("version")) {
+            System.out.println("synnefaudit " + Version.display());
             System.exit(0);
         }
 
@@ -356,6 +372,7 @@ public class App {
         pw.println("GLOBAL OPTIONS (Optional):");
         Options generalOpts = new Options();
         generalOpts.addOption(Option.builder("h").longOpt("help").desc("Show this grouped help menu context.").build());
+        generalOpts.addOption(Option.builder("v").longOpt("version").desc("Print the tool version and build time, then exit.").build());
         generalOpts.addOption(Option.builder().longOpt("format").hasArg().argName("FORMAT").desc("Output strategy variations: json | html | all (default value)").build());
         formatter.printOptions(pw, 100, generalOpts, 2, 4);
         pw.println();

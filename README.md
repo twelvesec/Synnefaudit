@@ -1,88 +1,119 @@
-# What's the project about?
+# Synnefaudit
 
-This is a cli tool that can be used to perform audits on AWS infrastructure.
-After running, a detailed report is generated based on different metrics and requirements which includes the response data for each item, issue descriptions, recommendations and links to official resources that expand on what is mentioned and offer additional assistance.
-
-# Usage
+**AWS security audits from the command line: one command, one report.**
 
 ```
-usage: synnefaudit [options]
-
-=================================================================================
- SYNNEFAUDIT SECURITY DASHBOARD CLI
-=================================================================================
-This program executes live AWS architecture scans or builds HTML reports locally.
-
-GLOBAL OPTIONS (Optional):
-     --format <FORMAT>    Output strategy variations: json | html | all (default value)
-  -h,--help               Show this grouped help menu context.
-
-LIVE SCAN MODE OPTIONS:
-     --outdir <OUTDIR>    Target path where audit assets drop
-     --region <REGION>    Target cloud scope deployment geography
-
-LIVE SCAN AUTHENTICATION:
-     --profile <PROFILE>    Named credential map stored via local AWS config file
-
-REPORT COMPILATION MODE OPTIONS (Isolated processing path):
-     --from-json <JSON_PATH>    Skips live network requests entirely to forge HTML visualizations
-                                directly from a local log source
+                      ________  
+                     | ______o| 
+     _______________ ||__---_||                       ____
+    |  ___________  || ______ |    Cloud            (`    ).
+    | |           | |||______||     Infrastructure (       ).
+    | | #         | ||--------|  Auditing        _(          '`.
+    | |           | ||      O |   Tool       .=(`(        .     )
+    | |           | ||      | |<------------->(     (.____.:-`-_.'
+    | '-----------' ||      | |             `(       )   )
+    |_____________-_||      | |               ` __.:'     )
+     ___/_______\____|::::::::|                     `-__-'
+    / _______________\-.__
+    /:::::::::':::'::\ .\\\---.
+   /::======::: .:.:::\ \\_)   \
+   `""""""""""""""""""`  '-----'
 ```
 
-## Usage Examples
+Synnefaudit is a command-line tool that audits the configuration of an AWS account. It reads the account
+with read-only API calls, runs close to 300 checks against it, and writes a report that shows for every
+check what was found, why it matters, how to fix it and where to read more. Nothing is uploaded anywhere:
+the results stay on the machine that ran the audit.
 
-```
-synnefaudit --help
+## What it checks
 
-synnefaudit --region eu-west-2 --profile myscanprofileonAWS --outdir C:\Users\myuser\Desktop\synnefaudit-output --format json
+| Area | Examples of what is checked |
+|---|---|
+| Identity and access | Root account and user MFA, access key age and use, password policy, policies that allow privilege escalation, Access Analyzer |
+| Logging and monitoring | CloudTrail coverage and integrity, CloudWatch alarms and metric filters, log retention and encryption |
+| Threat detection | Recent root account activity, secrets in log groups, and signs of enumeration, privilege escalation and LLM jacking in CloudTrail |
+| Network | Security groups and network ACLs open to the internet, VPC flow logs, endpoints, load balancers and their TLS policies |
+| Compute and containers | EC2 instance metadata service, public IPs and AMIs, patch compliance, EBS, ECR, Lambda |
+| Data and storage | S3 public access, encryption and logging; RDS, DynamoDB, ElastiCache, Neptune, EFS, Backup |
+| Secrets and keys | KMS key rotation and exposure, Secrets Manager rotation and access, ACM certificates |
+| Security services | GuardDuty, Security Hub, Inspector, Macie, Trusted Advisor |
 
-synnefaudit --from-json C:\Users\myuser\Desktop\synnefaudit-output\synnefaudit-output-2026XXXXXXXXX.json
-```
+The complete list, with the severity of every check, is in the [Checks reference](docs/checks-reference.md).
 
-## Setup (AWS)
+## Features
 
-The AWS permissions required for the user are: SecurityAudit, ViewOnlyAccess
+- **One command**: audit an account and get the report.
+- **Three outputs**: a searchable HTML report, a detailed JSON file with the raw data behind every result,
+  and a short JSON summary for scripts.
+- **Guidance with every check**: description, risk, recommendation and links to the AWS documentation.
+- **Tunable**: ports, thresholds, keyword lists and similar values are set in `config.yaml`.
+- **Reports can be rebuilt**: create the HTML report again from a saved JSON file, without AWS access.
+- **Nothing lost on interruption**: results are written to disk while the audit runs.
+- **No Java installation needed** for the packaged builds (Windows and Linux).
 
-Install the AWS CLI, provided by Amazon: https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html
+## Quick start
 
-Retrieve the key id and secret from the AWS Console generated for cli access, and configure the AWS CLI manually, or through `aws configure`.
+1. Get a packaged build for your operating system (from the repository's Releases page if one is published
+   there, or [build it yourself](docs/development/building.md)) and extract it.
+2. Set up an AWS CLI profile that can read the account. See [Getting started](docs/getting-started.md).
+3. Run the audit:
 
-The related files on `/.aws` in the user's home directory should resemble the following (though it may vary depending on how the user and its permissions are set up on AWS):
+   ```
+   synnefaudit --region eu-west-1 --outdir ./results --profile audit
+   ```
 
-`.aws/config`:
-```
-[default]
-region = {YOUR_REGION}
-output = json
-[profile pentester]
-role_arn = arn:aws:iam::{CHANGE_WITH_ROLE_ID}:role/{CHANGE_WITH_ROLE_NAME}
-source_profile = default
-mfa_serial = arn:aws:iam::{CHANGE_WITH_YOUR_ID}:mfa/{CHANGE_WITH_YOUR_LOGIN_NAME}
-```
-`.aws/credentials`:
-```
-[default]
-aws_access_key_id = {YOUR_KEY_ID}
-aws_secret_access_key = {YOUR_ACCESS_KEY}
-```
+4. Open the HTML file that was written to `./results` in your browser.
 
-> For ease of use of the AWS CLI in general, the environment variables `AWS_PROFILE` and `AWS_REGION` can be set accordingly, but this is not required.
+`--outdir` must be a folder that already exists. Run `synnefaudit --help` for all options.
 
-In order to test everything is set up correctly, you may run a command such as:
-```
-aws s3 ls
-```
+## Example output
 
-# Output
-
-The tool generates 3 files: 1 detailed JSON file that includes the output received for each item, 1 JSON summary and 1 detailed HTML
-
-Example console output:
+The console shows the result of each group of checks, followed by a summary:
 
 ![Checks Summary Table](images/console_output_1.png)
 
 ![Final Report Table](images/console_output_2.png)
 
-Example HTML file output:
+The HTML report lists every check with its status, severity, guidance and the affected resources:
 
 ![Example HTML file preview](images/HTML_file_preview.png)
+
+## Documentation
+
+**Using Synnefaudit**
+
+| Document | Contents |
+|---|---|
+| [Getting started](docs/getting-started.md) | Installation, AWS credentials and permissions, the first audit |
+| [Running an audit](docs/running-an-audit.md) | What is audited, output formats, rebuilding reports, interrupted audits |
+| [Reading the results](docs/reading-the-results.md) | The console output and the HTML report |
+| [Command-line reference](docs/cli-reference.md) | Every option, and the exit codes |
+| [Configuration](docs/configuration.md) | `config.yaml` settings |
+| [Checks reference](docs/checks-reference.md) | Every check, with its title and severity |
+| [Output reference](docs/output-reference.md) | The files an audit writes and the layout of the JSON |
+| [Troubleshooting](docs/troubleshooting.md) | Common errors and what to do about them |
+
+**Developing Synnefaudit**
+
+| Document | Contents |
+|---|---|
+| [Architecture](docs/development/architecture.md) | How the code is organised and how an audit runs |
+| [Building and releasing](docs/development/building.md) | Requirements, running from source, packaging, versioning |
+| [Adding and changing checks](docs/development/extending.md) | How a check is written, described and wired in |
+
+## Handling the results
+
+The output files describe the security weaknesses of an AWS account, and the detailed JSON file holds the
+raw API responses behind them. These can include the environment variables of Lambda functions, the IAM
+credential report and fragments of log lines that look like secrets. Treat the files as confidential: store
+them on an encrypted disk, limit who can read them, and do not attach them to tickets or issues.
+
+## Related project
+
+[Synnefiris](https://github.com/twelvesec/Synnefiris) is built on [Synnefaudit](https://github.com/twelvesec/Synnefaudit) and covers incident response:
+it collects evidence from an AWS account and lets you explore it locally.
+
+## Contributing and security
+
+Contributions are welcome: see [CONTRIBUTING.md](CONTRIBUTING.md). To report a vulnerability in Synnefaudit
+itself, follow [SECURITY.md](SECURITY.md) and do not open a public issue.
